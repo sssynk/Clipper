@@ -1,17 +1,21 @@
-//
-//  ClipperApp.swift
-//  Clipper
-//
-//  Created by James Wilson on 2/6/26.
-//
-
 import SwiftUI
 
 @main
 struct ClipperApp: App {
+    @State private var recorder = ScreenRecorder()
+    @State private var hotkeyManager = HotkeyManager()
+
     var body: some Scene {
-        WindowGroup {
-            ContentView()
+        MenuBarExtra("Clipper", systemImage: "record.circle") {
+            MenuBarView(recorder: recorder)
+                .onAppear {
+                    hotkeyManager.onHotkey = { [recorder] in
+                        recorder.saveClip()
+                    }
+                    Task {
+                        await recorder.refreshDisplays()
+                    }
+                }
         }
     }
 }
